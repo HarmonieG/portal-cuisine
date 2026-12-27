@@ -1,0 +1,47 @@
+{
+  "widgets": [
+    {
+      "code": "minuteur",
+      "nom": "Minuteur",
+      "tailles": [
+        "petite",
+        "large"
+      ],
+      "tous": true,
+      "titre": "Lancer un minuteur",
+      "raccourcis": [
+        {
+          "nom": "5 min",
+          "adresse": "?minuteur=5"
+        },
+        {
+          "nom": "10 min",
+          "adresse": "?minuteur=10"
+        },
+        {
+          "nom": "20 min",
+          "adresse": "?minuteur=20"
+        }
+      ],
+      "action": {
+        "nom": "Ouvrir",
+        "adresse": "?vue=timers"
+      }
+    },
+    {
+      "code": "recettes",
+      "nom": "Recettes",
+      "tailles": [
+        "petite",
+        "large"
+      ],
+      "tous": true,
+      "titre": "Mes recettes",
+      "detail": "Cookidoo, planning et courses",
+      "action": {
+        "nom": "Ouvrir",
+        "adresse": "?vue=recipes"
+      }
+    }
+  ]
+}

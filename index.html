@@ -229,11 +229,19 @@ addEventListener('resize', ()=>{ fit(); buildList(); }); fit();
 })();
 
 const VIEWS=['home','timers','recipes'];
+let pending=0; /* minuteur demandé par l'accueil, lancé quand la liste est chargée */
 function show(v){ if(!VIEWS.includes(v)) v='home'; VIEWS.forEach(n=>$('#v-'+n).classList.toggle('active',n===v)); if(tel) scrollTo(0,0); }
 function go(v){ show(v); history.pushState({view:v},'','#'+v); }
 function back(){ if(history.state && history.state.view!=='home' && history.length>1) history.back(); else { show('home'); history.replaceState({view:'home'},'','#home'); } }
 addEventListener('popstate', e=>show((e.state&&e.state.view)||location.hash.slice(1)||'home'));
-addEventListener('pageshow', ()=>{ show((history.state&&history.state.view)||location.hash.slice(1)||'home'); loadTimers(); buildList(); });
+addEventListener('pageshow', ()=>{ show((history.state&&history.state.view)||location.hash.slice(1)||'home'); loadTimers(); if(pending){ addTimer(pending); pending=0; } buildList(); });
+/* Raccourcis des widgets de l'accueil du NAS : ?vue=recipes ou ?minuteur=10. Retirés de l'adresse pour ne pas relancer un minuteur au rechargement. */
+(function(){
+  const q=new URLSearchParams(location.search), m=Number(q.get('minuteur')), v=q.get('vue');
+  if(!q.has('minuteur') && !q.has('vue')) return;
+  if(Number.isInteger(m) && m>=1 && m<=180) pending=m;
+  history.replaceState(null,'',location.pathname+'#'+(pending?'timers':VIEWS.includes(v)?v:'home'));
+})();
 history.replaceState({view:(location.hash.slice(1)||'home')},'',location.hash||'#home');
 show(location.hash.slice(1)||'home');
 
