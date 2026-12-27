@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Récupérer YouTube Companion</title>
+<style>
+body{margin:0;background:#1F2226;color:#F2EDE4;font:17px/1.5 system-ui,sans-serif}main{max-width:34rem;margin:0 auto;padding:2rem 1.2rem}
+h1{font-size:1.6rem;line-height:1.2}h2{font-size:1.15rem;margin:2rem 0 .4rem}p{margin:.4rem 0 1rem}
+button{font:inherit;font-weight:600;padding:.8rem 1.3rem;border:0;border-radius:99px;background:#F2EDE4;color:#1F2226}button:disabled{opacity:.5}[role=status]{color:#3EC6A0;font-weight:600}
+</style></head><body><main>
+<h1>Récupérer tes données de YouTube Companion</h1>
+<p>L'ancienne version en ligne est fermée, mais ses données sont encore dans ce navigateur. Rien n'est envoyé ailleurs : la page crée un fichier, que tu ouvres ensuite dans Companion sur le NAS avec « Réglages → Restaurer ».</p>
+<h2>1. Depuis ce navigateur</h2>
+<p id="local" role="status">Recherche…</p>
+<button id="b1" disabled>Enregistrer le fichier</button>
+<h2>2. Depuis Google Drive, si le 1 ne trouve rien</h2>
+<p>Seulement si la synchro Google Drive était active.</p>
+<button id="b2">Se connecter et chercher</button>
+<p id="drive" role="status"></p>
+</main><script>
+/* Même adresse (harmonieg.github.io) que l'ancienne app : le navigateur autorise donc la lecture de sa base. */
+const CLIENT='115389299623-vaotfuo5t4hr46mu3tlr261t49dsmo0a.apps.googleusercontent.com';
+const $=i=>document.getElementById(i);let local=null;
+const resume=s=>Object.keys(s.videos).length.toLocaleString('fr-FR')+' vidéos'+(s.updatedAt?', modifiées le '+new Date(s.updatedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'');
+async function garder(s){
+  const nom='youtube-companion-'+new Date().toISOString().slice(0,10)+'.json',f=new File([JSON.stringify(s)],nom,{type:'application/json'});
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){if(e.name==='AbortError')return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;document.body.append(a);a.click();a.remove();
+}
+function lire(){return new Promise((oui,non)=>{
+  const q=indexedDB.open('plus-tard');let neuve=false;
+  q.onupgradeneeded=()=>{neuve=true;q.transaction.abort();}; /* rien ici : ne pas créer une base vide */
+  q.onerror=()=>neuve?oui(null):non(q.error);
+  q.onsuccess=()=>{const b=q.result;if(!b.objectStoreNames.contains('kv'))return oui(null);const g=b.transaction('kv').objectStore('kv').get('state');g.onsuccess=()=>{b.close();oui(g.result||null);};g.onerror=()=>non(g.error);};
+});}
+lire().then(s=>{
+  if(s&&s.videos&&Object.keys(s.videos).length){local=s;$('local').textContent='Trouvé : '+resume(s)+'.';$('b1').disabled=false;}
+  else $('local').textContent='Rien dans ce navigateur. Essaie celui où tu utilisais Companion, ou le point 2.';
+}).catch(e=>{$('local').textContent='Lecture impossible : '+(e&&e.message);});
+$('b1').onclick=()=>garder(local);
+$('b2').onclick=async()=>{
+  const dire=t=>{$('drive').textContent=t;};
+  try{
+    if(!(window.google&&google.accounts))await new Promise((o,n)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=o;s.onerror=()=>n(new Error('Google ne répond pas'));document.head.append(s);});
+    const jeton=await new Promise((o,n)=>google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>r.error?n(new Error(r.error)):o(r.access_token),error_callback:e=>n(new Error(e.message||e.type))}).requestAccessToken());
+    dire('Recherche…');
+    const H={headers:{Authorization:'Bearer '+jeton}},D='https://www.googleapis.com/drive/v3/files';
+    const l=await(await fetch(D+'?'+new URLSearchParams({spaces:'appDataFolder',q:"name='youtube-companion.json'",fields:'files(id)'}),H)).json();
+    if(!l.files||!l.files.length)return dire('Aucune sauvegarde dans Google Drive.');
+    const s=await(await fetch(D+'/'+l.files[0].id+'?alt=media',H)).json();
+    dire('Trouvé : '+resume(s)+'.');
+    const b=document.createElement('button');b.textContent='Enregistrer le fichier';b.onclick=()=>garder(s);$('drive').after(b);
+  }catch(e){dire('Impossible : '+e.message);}
+};
+</script></body></html>
