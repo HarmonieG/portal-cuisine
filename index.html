@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Cuisine</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -16,10 +16,11 @@ button,a{font:inherit;color:inherit;text-decoration:none;border:0;cursor:pointer
 h1,.big{font-family:'Space Grotesk',Inter,sans-serif}
 /* Accueil */
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
-/* Bouton fourni par l'accueil du NAS ; absent en ligne et dans l'appli Android */
-retour-accueil{margin-right:14px}
-retour-accueil:not(:defined){display:none}
-retour-accueil + div{flex:1}
+/* Retour à l'accueil du NAS : visible seulement quand on en vient. Même dessin que dans les autres apps. */
+#nasBtn{flex:none;width:88px;height:88px;margin-right:28px;border-radius:50%;background:rgba(22,32,27,.11);display:grid;place-items:center}
+#nasBtn[hidden]{display:none}
+#nasBtn svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#nasBtn:not([hidden]) + div{flex:1}
 .clock{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:96px;line-height:1;font-variant-numeric:tabular-nums}
 .date{font-size:28px;color:var(--mute);margin-top:6px}
 .round{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.08)}
@@ -75,8 +76,44 @@ retour-accueil + div{flex:1}
 /* Veille */
 #sleep{position:absolute;inset:0;background:#000;display:none;z-index:50;color:#333;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:40px}
 #sleep.on{display:flex}
+
+/* ====== TÉLÉPHONE : la classe « tel » est posée par fit(). Le Portal n'est pas concerné. ====== */
+html.tel,.tel body{height:auto;overflow:visible;background:var(--ground)}
+.tel #stage{position:static;width:auto;height:auto;margin:0;overflow:visible}
+.tel .view{position:static;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.tel .head{margin-bottom:20px}
+.tel .round{display:none}
+.tel #nasBtn{width:44px;height:44px;margin-right:14px}.tel #nasBtn svg{width:22px;height:22px}
+.tel .clock{font-size:52px}.tel .date{font-size:17px;margin-top:4px}
+.tel .grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:minmax(124px,1fr);gap:14px}
+.tel .tile{padding:20px}.tel .tile svg{width:40px;height:40px}
+.tel .tile .t{font-size:30px}.tel .tile .s{font-size:16px;margin-top:4px}
+.tel .chip{top:18px;right:18px;font-size:16px;padding:6px 14px}
+.tel .top{gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.tel .back{height:44px;padding:0 18px 0 12px;gap:6px;font-size:16px}.tel .back svg{width:20px;height:20px}
+.tel .top h1{font-size:32px}.tel .top .clock-s{display:none}
+.tel .tbody{flex-direction:column;gap:16px}
+.tel #tlist{flex:none;gap:12px;overflow:visible}
+.tel .empty{border-radius:24px;padding:24px 16px;font-size:17px}
+.tel .tcard{min-height:0;padding:18px 20px;border-radius:24px;flex-wrap:wrap;gap:12px 16px}
+.tel .tname{font-size:16px}.tel .tdig{font-size:58px}
+.tel .tact{gap:8px}.tel .btn{min-width:0;height:48px;padding:0 18px;font-size:16px}
+.tel #panel{width:auto;padding:20px;gap:12px;border-radius:24px}.tel #panel h2{font-size:22px}
+.tel .presets{grid-template-columns:repeat(3,1fr);gap:10px}
+.tel .preset{height:68px;border-radius:20px;font-size:26px}.tel .preset small{font-size:15px}
+.tel .other,.tel .go{height:52px;border-radius:20px;font-size:17px}
+.tel .custom{gap:6px}.tel .custom .btn{width:48px;font-size:17px;padding:0}.tel .custom .val{font-size:30px;min-width:84px}.tel .custom .val small{font-size:15px!important}
+.tel .rgrid{flex:none;grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:minmax(92px,auto);gap:12px}
+.tel .rbtn{padding:18px 20px;border-radius:24px}.tel .rbtn.main{grid-column:auto;min-height:124px}
+.tel .rbtn .t{font-size:26px}.tel .rbtn .s{font-size:16px}
+.tel .note{font-size:15px;line-height:1.4}
+.tel #sleep{position:fixed;font-size:20px}
+@media(orientation:landscape){
+.tel .grid,.tel .rgrid{grid-template-columns:1fr 1fr}
+.tel .rbtn.main{grid-column:1/3;min-height:92px}
+.tel .tbody{flex-direction:row;align-items:flex-start}.tel #tlist{flex:1}.tel #panel{flex:1}
+}
 </style>
-<script src="../accueil/retour.js" defer></script>
 </head>
 <body>
 <div id="stage">
@@ -84,7 +121,7 @@ retour-accueil + div{flex:1}
   <!-- ACCUEIL -->
   <section class="view active" id="v-home">
     <div class="head">
-      <retour-accueil></retour-accueil>
+      <a id="nasBtn" aria-label="Accueil du NAS" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-7h4v7"/></svg></a>
       <div><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
       <div style="display:flex;gap:16px">
       <button class="round" id="fsBtn" aria-label="Plein écran">
@@ -170,14 +207,29 @@ const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 
 /* ---- échelle : le décor 1280x800 s'adapte à l'écran ---- */
-function fit(){ const k=Math.min(innerWidth/1280, innerHeight/800); $('#stage').style.transform='scale('+k+')';
-  /* bouton commun de l'accueil du NAS : jamais moins de 44 px à l'écran, même sur téléphone */
-  $('retour-accueil').style.zoom=Math.max(2,1/k); }
-addEventListener('resize', fit); fit();
+/* Sur téléphone, ou sur une tablette tenue debout, une vraie disposition remplace l'écran réduit. Jamais dans l'appli du Portal. */
+let tel=false;
+function fit(){
+  tel=!window.Android && (innerWidth<700 || innerHeight<480 || innerHeight>innerWidth);
+  document.documentElement.classList.toggle('tel',tel);
+  const k=Math.min(innerWidth/1280, innerHeight/800); $('#stage').style.transform=tel?'none':'scale('+k+')';
+}
+addEventListener('resize', ()=>{ fit(); buildList(); }); fit();
 
 /* ---- navigation avec historique (le bouton Retour du navigateur marche) ---- */
+/* L'accueil du NAS ajoute son adresse après le # : elle reste sur l'appareil, GitHub ne la reçoit pas. */
+(function(){
+  const m=location.hash.match(/^#accueil=(.+)$/);
+  let a=null;
+  try{
+    if(m){ history.replaceState(null,'',location.pathname+location.search); sessionStorage.setItem('cuisine.accueil',decodeURIComponent(m[1])); }
+    a=new URL(sessionStorage.getItem('cuisine.accueil'));
+  }catch(e){}
+  if(a && a.protocol==='https:' && /^\/[\w-]+\/$/.test(a.pathname)){ $('#nasBtn').href=a.origin+a.pathname; $('#nasBtn').hidden=false; }
+})();
+
 const VIEWS=['home','timers','recipes'];
-function show(v){ if(!VIEWS.includes(v)) v='home'; VIEWS.forEach(n=>$('#v-'+n).classList.toggle('active',n===v)); }
+function show(v){ if(!VIEWS.includes(v)) v='home'; VIEWS.forEach(n=>$('#v-'+n).classList.toggle('active',n===v)); if(tel) scrollTo(0,0); }
 function go(v){ show(v); history.pushState({view:v},'','#'+v); }
 function back(){ if(history.state && history.state.view!=='home' && history.length>1) history.back(); else { show('home'); history.replaceState({view:'home'},'','#home'); } }
 addEventListener('popstate', e=>show((e.state&&e.state.view)||location.hash.slice(1)||'home'));
@@ -211,11 +263,11 @@ function clockTick(){
 
 /* ---- audio + écran allumé (déverrouillés au premier toucher) ---- */
 let actx=null, wake=null;
-async function lockWake(){ try{ if('wakeLock' in navigator && !wake){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>wake=null);} }catch(e){} }
+async function lockWake(){ try{ if('wakeLock' in navigator && !wake && !(tel && !timers.some(t=>t.running))){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>wake=null);} }catch(e){} }
 function fsToggle(){ const d=document, el=d.documentElement; const on=d.fullscreenElement||d.webkitFullscreenElement;
   try{ if(on){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); } else { (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} }
 let fsTried=false;
-function goFull(){ if(fsTried) return; fsTried=true; const el=document.documentElement; try{ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }catch(e){} }
+function goFull(){ if(fsTried || tel) return; fsTried=true; const el=document.documentElement; try{ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }catch(e){} }
 addEventListener('pointerdown', ()=>{ goFull(); try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} lockWake(); }, {passive:true});
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) lockWake(); });
 function beep(){
@@ -241,7 +293,7 @@ function act(id,a){
 }
 function buildList(){
   const box=$('#tlist');
-  if(!timers.length){ box.innerHTML='<div class="empty">Aucun minuteur.<br>Choisis une durée à droite.</div>'; return; }
+  if(!timers.length){ box.innerHTML='<div class="empty">Aucun minuteur.<br>Choisis une durée '+(tel&&innerHeight>innerWidth?'ci-dessous':'à droite')+'.</div>'; return; }
   box.innerHTML=timers.map(t=>{
     const ring=isRing(t), cls=ring?'ring':(t.running?'run':'');
     const btns = ring ? '<button class="btn" data-a="stop" data-id="'+t.id+'">Stop</button>'
