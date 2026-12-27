@@ -16,6 +16,10 @@ button,a{font:inherit;color:inherit;text-decoration:none;border:0;cursor:pointer
 h1,.big{font-family:'Space Grotesk',Inter,sans-serif}
 /* Accueil */
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+/* Bouton fourni par l'accueil du NAS ; absent en ligne et dans l'appli Android */
+retour-accueil{margin-right:14px}
+retour-accueil:not(:defined){display:none}
+retour-accueil + div{flex:1}
 .clock{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:96px;line-height:1;font-variant-numeric:tabular-nums}
 .date{font-size:28px;color:var(--mute);margin-top:6px}
 .round{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.08)}
@@ -72,6 +76,7 @@ h1,.big{font-family:'Space Grotesk',Inter,sans-serif}
 #sleep{position:absolute;inset:0;background:#000;display:none;z-index:50;color:#333;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:40px}
 #sleep.on{display:flex}
 </style>
+<script src="../accueil/retour.js" defer></script>
 </head>
 <body>
 <div id="stage">
@@ -79,6 +84,7 @@ h1,.big{font-family:'Space Grotesk',Inter,sans-serif}
   <!-- ACCUEIL -->
   <section class="view active" id="v-home">
     <div class="head">
+      <retour-accueil></retour-accueil>
       <div><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div></div>
       <div style="display:flex;gap:16px">
       <button class="round" id="fsBtn" aria-label="Plein écran">
@@ -164,7 +170,9 @@ const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 
 /* ---- échelle : le décor 1280x800 s'adapte à l'écran ---- */
-function fit(){ const k=Math.min(innerWidth/1280, innerHeight/800); $('#stage').style.transform='scale('+k+')'; }
+function fit(){ const k=Math.min(innerWidth/1280, innerHeight/800); $('#stage').style.transform='scale('+k+')';
+  /* bouton commun de l'accueil du NAS : jamais moins de 44 px à l'écran, même sur téléphone */
+  $('retour-accueil').style.zoom=Math.max(2,1/k); }
 addEventListener('resize', fit); fit();
 
 /* ---- navigation avec historique (le bouton Retour du navigateur marche) ---- */
