@@ -223,7 +223,9 @@ addEventListener('resize', ()=>{ fit(); buildList(); }); fit();
   let a=null;
   try{
     if(m){ history.replaceState(null,'',location.pathname+location.search); sessionStorage.setItem('cuisine.accueil',decodeURIComponent(m[1])); }
-    a=new URL(sessionStorage.getItem('cuisine.accueil'));
+    /* Copie installée sur le NAS : l'accueil est juste à côté. */
+    const ici=location.protocol==='https:' && !location.hostname.endsWith('.github.io') && !window.Android;
+    a=new URL(ici?'/accueil/':sessionStorage.getItem('cuisine.accueil'),ici?location.origin:undefined);
   }catch(e){}
   if(a && a.protocol==='https:' && /^\/[\w-]+\/$/.test(a.pathname)){ $('#nasBtn').href=a.origin+a.pathname; $('#nasBtn').hidden=false; }
 })();
